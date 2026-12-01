@@ -54,6 +54,16 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _write_lf(path: Path, text: str) -> None:
+    """Write text with LF endings only.
+
+    The pinned checksum is computed over the bytes that land in git, and
+    ``.gitattributes`` forces ``eol=lf``; writing CRLF here would hash a
+    different byte string than a fresh clone checks out.
+    """
+    path.write_bytes(text.encode("utf-8"))
+
+
 def _download(url: str, timeout: float = 120.0) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "c04-fetch/1.0"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -116,14 +126,12 @@ def update() -> int:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     print(f"downloading {DATASET_URL}")
     DATASET_PATH.write_bytes(_download(DATASET_URL))
-    DATASET_SHA.write_text(sha256(DATASET_PATH) + "\n", encoding="utf-8")
+    _write_lf(DATASET_SHA, sha256(DATASET_PATH) + "\n")
 
     print(f"downloading {FOLDS_URL}")
     folds = build_folds(_download(FOLDS_URL))
-    FOLDS_PATH.write_text(
-        json.dumps(folds, indent=1, sort_keys=False) + "\n", encoding="utf-8"
-    )
-    FOLDS_SHA.write_text(sha256(FOLDS_PATH) + "\n", encoding="utf-8")
+    _write_lf(FOLDS_PATH, json.dumps(folds, indent=1, sort_keys=False) + "\n")
+    _write_lf(FOLDS_SHA, sha256(FOLDS_PATH) + "\n")
     print("re-pinned bundled artefacts; run --check to confirm")
     return verify()
 
