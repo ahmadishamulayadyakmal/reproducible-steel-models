@@ -1,28 +1,29 @@
-# Model card — composition → yield-strength Ridge screener
+# Model card — composition → yield-strength screener
 
-**Version:** 0.1.0 · **Date:** 2026-12-01
+**Version:** 0.2.0 · **Date:** 2026-12-01
 
 ## Intended use
 
 Rank candidate steel-like compositions by predicted yield strength (MPa)
-before committing to a lab heat. The model is a linear rule-of-mixtures
-baseline for screening triage only. It is **not** a substitute for
-experimental validation, phase validation, or process qualification.
+before committing to a lab heat. Two estimators are shipped: a linear Ridge
+rule-of-mixtures baseline and a shallow gradient-boosting model. Both are
+screening triage tools only. They are **not** a substitute for experimental
+validation, phase validation, or process qualification.
 
 ## Data
 
-- Source, licence and checksum: `data/synthetic_steels.csv` — SYNTHETIC
-  surrogate, no licence restrictions, SHA-256 in
-  `data/synthetic_steels.sha256`. Not MatBench data, not plant data.
-- Number of samples and splits: 300 rows, fixed 5-fold assignment (60 test
-  rows per fold), balanced by seeded permutation.
-- Official benchmark split used (if any): none for these numbers. `--source
-  official` loads the official MatBench v0.1 `matbench_steels` folds when the
-  optional packages and network are available; that route was unreachable in
-  this checkout.
-- Leakage checks: train/test indices disjoint and covering all rows
-  (`tests/test_data.py`); per-fold predictions checked against fold membership
-  (`tests/test_benchmark.py`); fixed `alpha=1.0`, no test-fold tuning.
+- Source: real MatBench v0.1 `matbench_steels` — 312 experimental steels,
+  chemical formula → measured yield strength in MPa. The file is byte-identical
+  to upstream and SHA-256 pinned; see `data/PROVENANCE.md` and
+  `data/matbench_steels.sha256`.
+- Split: the **official** MatBench v0.1 five-fold split (`mb-steels-001..312`),
+  pinned in `data/matbench_steels_folds.json`. Test sizes 62/62/62/63/63.
+- Leakage checks: folds partition all 312 ids with no train/test overlap
+  (`tests/test_matbench_data.py`); per-fold predictions are matched against fold
+  membership (`tests/test_benchmark.py`); the GBM configuration is selected by
+  *inner* 4-fold CV inside each training fold, never on the held-out fold.
+- `data/synthetic_steels.csv` is a synthetic fixture used only by unit tests and
+  is never reported as a result.
 
 ## Features and target
 
@@ -30,35 +31,42 @@ experimental validation, phase validation, or process qualification.
   at. fraction; absent elements = 0). No wt%↔at% conversion.
 - Target (units included): yield strength in MPa.
 - Feature selection / domain justification: a complete elemental composition
-  vector is the minimal auditable representation for a mixture baseline; it
-  avoids opaque featurisation and keeps every input traceable.
+  vector is the minimal auditable representation for a mixture model; it avoids
+  opaque featurisation and keeps every input traceable.
 
 ## Reproducibility
 
-- Seed, library versions, commands: seed 42; Python 3.13, numpy 2.5.5,
-  pandas 3.1.1, scikit-learn 1.9.1. `python -m src.benchmark --source
-  synthetic --out results`; `python -m pytest -q`. Generator: `python -m
-  src.generate_synthetic`.
-- Artefacts recorded: `results/metrics.json`, `results/per_fold.csv`,
-  `results/predictions.csv`, `results/shortlist.csv`, dataset SHA-256.
+- Commands: `python scripts/fetch_matbench.py --check`,
+  `python -m src.benchmark --source official --out results`,
+  `python -m pytest -q`. Library versions are recorded in `results/metrics.json`
+  (Python 3.13, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1).
+- Artefacts recorded: `results/metrics.json` (including the GBM config chosen
+  per fold), `results/per_fold.csv`, `results/predictions.csv`,
+  `results/shortlist.csv`, plus the dataset and split SHA-256 pins.
 
 ## Metrics
 
-| Metric | Value | Baseline | Interval / uncertainty |
-|---|---|---|---|
-| MAE (MPa) | 26.9 | 32.9 (mean) | ±1.6 MPa (sd over 5 folds) |
-| RMSE (MPa) | 33.3 | 40.2 (mean) | ±2.2 MPa (sd over 5 folds) |
+Official 5-fold CV, all errors in MPa.
 
-All values computed locally on the synthetic surrogate. External MatBench
-leaderboard values in `README.md` are literature context only.
+| Metric | Mean baseline | Ridge | Gradient boosting |
+|---|---|---|---|
+| MAE | 229.7 ± 10.8 | 205.4 ± 13.3 | **91.8 ± 12.2** |
+| RMSE | 301.2 ± 24.0 | 274.3 ± 19.4 | **134.6 ± 27.2** |
+
+MatBench's published baseline for this task is MAD = 229.374 MPa; its best
+leaderboard entry is MAE = 87.7627 MPa (MODNet v0.1.12). Both are external
+references — the second is *not* reproduced here.
 
 ## Limitations
 
-- Out-of-distribution behaviour: not assessed; the surrogate covers a narrow
-  compositional range by construction.
+- 312 samples, high-strength steels only (1006–2510 MPa, mean 1421 MPa). Plain
+  C–Mn structural steels are not represented.
+- Composition only: processing, heat treatment, grain size and defects are
+  absent from the data yet dominate real yield strength.
+- The GBM grid is author-chosen; the inner-CV score is conditional on that grid.
+- Out-of-distribution behaviour is not assessed.
 - Known failure modes: malformed composition strings are rejected; elements
-  outside the 118-symbol vocabulary raise `ValueError`; official-data route
-  fails clearly without `matbench`/`matminer` or network access.
+  outside the 118-symbol vocabulary raise `ValueError`.
 - What the model must **not** be used for: certifying a heat, claiming
-  experimental accuracy, or comparing directly with MatBench leaderboard
-  scores. Shortlist intervals are heuristic, not calibrated.
+  experimental accuracy, or as a MatBench leaderboard submission. Shortlist
+  intervals are heuristic (~±268 MPa at 95%), not calibrated.

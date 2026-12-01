@@ -54,18 +54,25 @@ jobs:
           print("README sections and CITATION.cff: OK")
           PY
 
-      - name: Run benchmark from clean checkout
+      - name: Verify pinned MatBench artefacts
+        run: python scripts/fetch_matbench.py --check
+
+      - name: Run real MatBench benchmark from clean checkout
         run: |
-          python -m src.benchmark --source synthetic --out ci-results
-          test -s ci-results/metrics.json
+          python -m src.benchmark --source official --out ci-results
           python - <<'PY'
           import json
           from pathlib import Path
           m = json.loads(Path("ci-results/metrics.json").read_text())
-          assert m["source"] == "synthetic-surrogate"
+          assert m["source"] == "matbench_v0.1/matbench_steels", m["source"]
+          assert m["n_samples"] == 312, m["n_samples"]
           assert m["target_unit"] == "MPa"
-          assert m["ridge_mae_mpa"] < m["baseline_mae_mpa"]
-          print("benchmark smoke check: OK")
+          assert m["gbm_mae_mpa"] < m["ridge_mae_mpa"] < m["baseline_mae_mpa"]
+          assert m["baseline_mae_mpa"] > 200.0  # ~MatBench MAD, sanity only
+          print("benchmark check: OK "
+                f"(baseline {m['baseline_mae_mpa']:.1f} MPa, "
+                f"Ridge {m['ridge_mae_mpa']:.1f} MPa, "
+                f"GBM {m['gbm_mae_mpa']:.1f} MPa)")
           PY
 
       - name: pytest

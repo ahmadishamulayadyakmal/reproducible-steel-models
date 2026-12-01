@@ -40,7 +40,7 @@ def test_every_composition_parses_and_is_normalised():
 
 
 def test_fixed_folds_are_disjoint_and_cover_all_rows():
-    data = load()
+    data = load("synthetic")
     n = len(data.frame)
     assert len(data.folds) == 5
     covered = set()
