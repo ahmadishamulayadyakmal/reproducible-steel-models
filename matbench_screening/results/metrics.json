@@ -1,0 +1,26 @@
+{
+  "benchmark_version": "0.1.0",
+  "source": "synthetic-surrogate",
+  "split": "fixed 5-fold (synthetic, deterministic; NOT official MatBench)",
+  "target_unit": "MPa",
+  "seed": 42,
+  "n_samples": 300,
+  "n_folds": 5,
+  "ridge_alpha": 1.0,
+  "library_versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1"
+  },
+  "baseline_mae_mpa": 32.94911111111111,
+  "baseline_mae_std_mpa": 3.1652521536186744,
+  "baseline_rmse_mpa": 40.21412693021604,
+  "baseline_rmse_std_mpa": 2.928838167076561,
+  "ridge_mae_mpa": 26.883270854738253,
+  "ridge_mae_std_mpa": 1.6309300503657647,
+  "ridge_rmse_mpa": 33.30639762877189,
+  "ridge_rmse_std_mpa": 2.1687516127798,
+  "mae_improvement_mpa": 6.065840256372855,
+  "mae_improvement_pct": 18.409723515507316,
+  "oof_residual_std_mpa": 33.418580118504835
+}
