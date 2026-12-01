@@ -1,5 +1,9 @@
 # Bundled data — provenance and limitations
 
+> **Headline data are now the real MatBench v0.1 `matbench_steels` task.**
+> See `data/PROVENANCE.md`. Everything below about `synthetic_steels.csv`
+> applies to the test fixture only; it is no longer the reported dataset.
+
 ## `synthetic_steels.csv` (SYNTHETIC — NOT experimental data)
 
 **This file is a deterministic synthetic surrogate. It is not MatBench data,
