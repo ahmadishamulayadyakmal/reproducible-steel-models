@@ -2,7 +2,7 @@
 
 > **What this project does:** Demonstrates how to build, verify, and audit **fully reproducible machine learning models for steel quality control and yield-strength prediction** using open datasets, strict leakage control, pure-Python metallurgical descriptors, SHA-256 data provenance, nested cross-validation, and adaptive cross-conformal prediction intervals.
 
-Part of the [Computational Metallurgy Portfolio](https://github.com/ahmadishamulayadyakmal/metallurgy-project).
+Part of the [Computational Metallurgy Case Studies](https://github.com/ahmadishamulayadyakmal/metallurgy-project).
 
 ---
 
