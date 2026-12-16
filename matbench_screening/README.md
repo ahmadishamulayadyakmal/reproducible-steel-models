@@ -1,5 +1,7 @@
 # Composition screening before lab trials (C04)
 
+> This folder was the repository `alloy-screening-benchmark`; it now lives in `reproducible-steel-models/matbench_screening/` with its history. Its best model (HistGradientBoosting, MAE 91.84 MPa) and the root part's best model (hybrid ExtraTrees, MAE 77.47 MPa) are different models. Both are listed in one table in the [root README](../README.md).
+
 ## Industrial problem
 
 Every trial heat costs time and material. A plant needs to rank candidate

@@ -36,6 +36,20 @@ Common root causes addressed by this repository:
 - **Adoption Gate:** Passes on every official fold (**62.46%–68.66%** MAE reduction vs. train-mean `229.74 MPa`, mean $R^2 = 0.8588 \ge 0.70$).
 - **External Literature Context (Not Reproduced):** MatBench MODNet v0.1.12 (**87.7627 MPa MAE**, Dunn et al., 2020) and NIMS steel fatigue (**$R^2 > 0.97$**, Agrawal et al., 2014) are quoted strictly as external literature context.
 
+### MatBench steels: both model sets side by side
+
+Same task (312 steels, yield strength in MPa), same official 5 folds, same pinned data file (SHA-256 `473bc495...`). The two parts use different models and different features, so the best numbers are not the same model. MAE is the mean over the 5 folds, with the fold standard deviation.
+
+| Part | Model | Features | MAE (MPa) | RMSE (MPa) |
+|---|---|---|---:|---:|
+| `metalkit` (repo root) | Hybrid ExtraTrees (best) | atomic fractions + metallurgical descriptors | 77.47 ± 7.46 | 110.76 ± 12.76 |
+| `metalkit` (repo root) | Nested ExtraTrees | atomic fractions | 77.69 ± 7.21 | 111.07 ± 12.33 |
+| `metalkit` (repo root) | GradientBoostingRegressor | atomic fractions + metallurgical descriptors | 92.33 ± 10.26 | not reported |
+| `matbench_screening/` | HistGradientBoostingRegressor (best of that part) | atomic fractions | 91.84 ± 12.23 | 134.61 ± 27.19 |
+| both | Ridge | atomic fractions | 205.36 (root: ± 11.94; screening: ± 13.34) | 274.25 |
+
+The two Ridge rows agree. The two gradient-boosting rows (92.33 and 91.84) are different scikit-learn estimators with different features. Their gap of 0.49 MPa is well inside one fold standard deviation (10 to 12 MPa), so there is no evidence that either is better. The extra-trees models are about 15 MPa better than both.
+
 ![Table 1: Case 01 Springer-style quantitative summary scorecard](docs/figures/c01_scorecard.svg)
 
 ![Fig. 1: Case 01 model progression, fold-wise yield-strength accuracy, and adoption-gate verification](docs/figures/c01_model_comparison.svg)
