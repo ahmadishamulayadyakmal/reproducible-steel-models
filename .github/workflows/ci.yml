@@ -44,3 +44,36 @@ jobs:
 
       - name: Fortran tests
         run: fpm test
+
+  matbench-screening:
+    name: matbench_screening (benchmark and pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: matbench_screening
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: matbench_screening/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Verify pinned MatBench artefacts
+        run: python scripts/fetch_matbench.py --check
+
+      - name: Run MatBench benchmark and check ordering
+        run: |
+          python -m src.benchmark --source official --out ci-results
+          python -c "import json; m=json.load(open('ci-results/metrics.json')); assert m['n_samples']==312; assert m['gbm_mae_mpa']<m['ridge_mae_mpa']<m['baseline_mae_mpa']; print('benchmark check: OK', round(m['gbm_mae_mpa'],1), round(m['ridge_mae_mpa'],1), round(m['baseline_mae_mpa'],1))"
+
+      - name: pytest
+        run: python -m pytest -q
