@@ -5,7 +5,7 @@
 
 ## Intended Use
 
-- **UCI Steel Plates Faults:** Multi-label classification of 7 steel-plate fault indicators from 27 numeric inspection features. Intended as a reproducible QC screening benchmark, **not** as an automated plant release authority.
+- **UCI Steel Plates Faults:** Classification of 7 steel-plate fault classes from 27 numeric inspection features. The 7 label columns are mutually exclusive: every one of the 1,941 rows has exactly one label set to 1 (checked against the pinned file, SHA-256 `cb8eb985...`). The headline model is single-label 7-class. The older multi-label (one binary output per column) models stay in the tables as comparators only. Intended as a reproducible QC screening benchmark, **not** as an automated plant release authority.
 - **MatBench `matbench_steels`:** Screening estimate of steel yield strength (MPa) from alloy composition within the domain of the 312 public MatBench steels. Intended to prioritize candidate experiments, **not** to replace mechanical testing.
 
 ## Datasets

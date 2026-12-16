@@ -2,7 +2,9 @@
 
 > **What this project does:** Demonstrates how to build, verify, and audit **fully reproducible machine learning models for steel quality control and yield-strength prediction** using open datasets, strict leakage control, pure-Python metallurgical descriptors, SHA-256 data provenance, nested cross-validation, and adaptive cross-conformal prediction intervals.
 
-Part of the [Computational Metallurgy Case Studies](https://github.com/ahmadishamulayadyakmal/metallurgy-project).
+The repository has two parts: the `metalkit` package at the root (UCI Steel Plates Faults and MatBench steels) and [`matbench_screening/`](matbench_screening/) (a fixed-fold screening benchmark on MatBench steels, imported from the former `alloy-screening-benchmark` repository with its history).
+
+**Protocols and sample sizes.** UCI Steel Plates Faults: n = 1,941 plates, 5 stratified 80/20 splits (seeds 42, 7, 11, 19, 23), so each test set has about 389 plates; "±" is the standard deviation over the 5 seeds. MatBench steels: n = 312 steels, the official 5 folds; "±" is the standard deviation over the 5 folds. Every number is computed on public data only.
 
 ---
 
@@ -30,11 +32,25 @@ Common root causes addressed by this repository:
 | **MatBench `matbench_steels`** | Yield strength — RMSE (MPa) | **110.7562 ± 12.7624** | 111.0717 ± 12.3347 | 112.0894 ± 12.5902 | 274.2509 (Ridge) |
 | **MatBench `matbench_steels`** | Yield strength — $R^2$ | **0.8588 ± 0.0404** | 0.8581 ± 0.0398 | 0.8566 ± 0.0374 | 0.1624 (Ridge) |
 
-- **7-Class Steel Fault Breakthrough (+6.99 pp):** Exploiting the verified 1-of-7 mutually exclusive fault structure with a soft-voting **ExtraTrees + GradientBoosting** ensemble boosts exact-match accuracy from `0.7486` to **0.8185 ± 0.0066** (standalone 7-class ExtraTrees: `0.8093`; GradientBoosting: `0.8026`).
-- **Physics-Informed Hybrid Regression & Bagging vs. Boosting:** An inner-CV hybrid ensemble combining atomic-fraction ExtraTrees and pure-Python metallurgical descriptors (`MetallurgicalDescriptorVectorizer`: atomic-size mismatch $\delta$, electronegativity spread, VEC, mixing entropy $\Delta S_{\text{mix}}$, $C_{\text{eq}}$, $\text{Cr}_{\text{eq}}$, $\text{Ni}_{\text{eq}}$) achieves **77.47 ± 7.46 MPa MAE** and **$R^2 = 0.8588$** (outperforming the `GradientBoostingRegressor` comparator at `92.33 ± 10.26 MPa` and `RandomForest` at `89.63 ± 7.44 MPa`).
+- **7-class fault ensemble (+6.99 percentage points, one dataset, n = 1,941, 5 seeds):** The 7 fault labels are mutually exclusive (every row has exactly one). A single-label soft-voting **ExtraTrees + GradientBoosting** ensemble raises accuracy from `0.7486 ± 0.0072` (nested multi-label ExtraTrees) to **0.8185 ± 0.0066** (standalone 7-class ExtraTrees: `0.8093`; GradientBoosting: `0.8026`). The gain is measured on this one dataset and split protocol only.
+- **Hybrid regression (composition + metallurgical descriptors), n = 312, 5 official folds:** An inner-CV hybrid ensemble combining atomic-fraction ExtraTrees and pure-Python metallurgical descriptors (`MetallurgicalDescriptorVectorizer`: atomic-size mismatch $\delta$, electronegativity spread, VEC, mixing entropy $\Delta S_{\text{mix}}$, $C_{\text{eq}}$, $\text{Cr}_{\text{eq}}$, $\text{Ni}_{\text{eq}}$) achieves **77.47 ± 7.46 MPa MAE** and **$R^2 = 0.8588$** (outperforming the `GradientBoostingRegressor` comparator at `92.33 ± 10.26 MPa` and `RandomForest` at `89.63 ± 7.44 MPa`).
 - **Adaptive 90% Cross-Conformal Intervals:** Scaling out-of-fold residuals by each steel's tree-ensemble spread $\hat{\sigma}(x)$ strictly on training folds achieves **90.42% ± 5.65%** empirical coverage while reducing median interval width by **23.3%** (from `389.08 MPa` constant width down to **298.37 ± 41.17 MPa** median / `343.96 MPa` mean).
 - **Adoption Gate:** Passes on every official fold (**62.46%–68.66%** MAE reduction vs. train-mean `229.74 MPa`, mean $R^2 = 0.8588 \ge 0.70$).
 - **External Literature Context (Not Reproduced):** MatBench MODNet v0.1.12 (**87.7627 MPa MAE**, Dunn et al., 2020) and NIMS steel fatigue (**$R^2 > 0.97$**, Agrawal et al., 2014) are quoted strictly as external literature context.
+
+### MatBench steels: both model sets side by side
+
+Same task (312 steels, yield strength in MPa), same official 5 folds, same pinned data file (SHA-256 `473bc495...`). The two parts use different models and different features, so the best numbers are not the same model. MAE is the mean over the 5 folds, with the fold standard deviation.
+
+| Part | Model | Features | MAE (MPa) | RMSE (MPa) |
+|---|---|---|---:|---:|
+| `metalkit` (repo root) | Hybrid ExtraTrees (best) | atomic fractions + metallurgical descriptors | 77.47 ± 7.46 | 110.76 ± 12.76 |
+| `metalkit` (repo root) | Nested ExtraTrees | atomic fractions | 77.69 ± 7.21 | 111.07 ± 12.33 |
+| `metalkit` (repo root) | GradientBoostingRegressor | atomic fractions + metallurgical descriptors | 92.33 ± 10.26 | not reported |
+| `matbench_screening/` | HistGradientBoostingRegressor (best of that part) | atomic fractions | 91.84 ± 12.23 | 134.61 ± 27.19 |
+| both | Ridge | atomic fractions | 205.36 (root: ± 11.94; screening: ± 13.34) | 274.25 |
+
+The two Ridge rows agree. The two gradient-boosting rows (92.33 and 91.84) are different scikit-learn estimators with different features. Their gap of 0.49 MPa is well inside one fold standard deviation (10 to 12 MPa), so there is no evidence that either is better. The extra-trees models are about 15 MPa better than both.
 
 ![Table 1: Case 01 Springer-style quantitative summary scorecard](docs/figures/c01_scorecard.svg)
 
@@ -73,6 +89,16 @@ python -m metalkit.cli report --metrics results/metrics.json
 
 # Run Python unit and reproducibility tests
 python -m pytest
+```
+
+The screening part runs on its own (about 65 s on a laptop CPU, no download needed):
+
+```bash
+cd matbench_screening
+python -m pip install -r requirements.txt
+python scripts/fetch_matbench.py --check
+python -m src.benchmark --source official --out results
+python -m pytest -q
 ```
 
 If [`just`](https://github.com/casey/just) is installed:
@@ -119,6 +145,7 @@ All upstream URLs, exact SHA-256 digests, and byte sizes are recorded in [`data/
 - **Public data only:** No industrial plant data are used; models are not validated for production material release.
 - **Composition-only descriptors (`matbench_steels`):** Atomic-fraction and elemental physics indices do not encode heat treatment, rolling schedules, or microstructure.
 - **Screening uncertainty bands:** Adaptive cross-conformal 90% intervals achieve 90.42% empirical coverage with a 298.4 MPa median width; they serve as screening guidance, not release tolerances.
+- **Small samples:** 312 steels (5 folds) and 1,941 plates (5 seeds). The hybrid model (77.47 MPa) and nested ExtraTrees (77.69 MPa) differ by 0.22 MPa, far below the fold standard deviation of about 7 MPa, so they are not distinguishable. The 7-class gain (+6.99 points, SD about 0.007) is large next to its seed spread, but it is one dataset.
 - **Non-equivalent external comparison:** MODNet uses `matminer` featurization and neural architectures not reproduced here; our lower numerical MAE is **not** advertised as a like-for-like benchmark win.
 
 ---
@@ -128,6 +155,7 @@ All upstream URLs, exact SHA-256 digests, and byte sizes are recorded in [`data/
 ```text
 ├── src/metalkit/          # Core Python package (datasets, descriptors, baselines, provenance, report, CLI)
 ├── src/fortran/libthermo/ # Modern Fortran unit-conversion kernel scaffold + fpm test
+├── matbench_screening/    # Fixed-fold MatBench screening benchmark (own README, tests, data pins)
 ├── tests/                 # Automated pytest suite (24 tests: unit, descriptors, provenance, determinism, figures)
 ├── data/SOURCES.md        # Open-dataset manifest with SHA-256 checksums and URLs
 ├── results/               # Committed deterministic metrics.json and provenance.json
