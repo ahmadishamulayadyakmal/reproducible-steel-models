@@ -22,7 +22,7 @@ All three figures are generated deterministically from [`../results/metrics.json
 
 Verification confirmed that every row in UCI Steel Plates Faults has `sum(labels) == 1` (mutually exclusive 1-of-7 fault classes). Switching from multi-label binary outputs to a 7-class multiclass formulation eliminates invalid zero-fault / multi-fault predictions.
 
-| Model | Formulation | Accuracy | Macro F1 |
+| Model | Formulation (multi-label = ablation) | Accuracy | Macro F1 |
 |---|---|---:|---:|
 | Logistic baseline (seed 42) | Multi-label | 0.5013 | 0.6207 |
 | RandomForest (5 seeds) | Multi-label | 0.6766 ± 0.0075 | 0.7526 ± 0.0176 |
