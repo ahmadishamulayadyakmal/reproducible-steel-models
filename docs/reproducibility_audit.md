@@ -38,5 +38,5 @@ Each experiment was executed twice consecutively in the same environment and mat
 
 ## Verification Status
 
-- **Cross-OS CI verification:** GitHub Actions executes both Python (`pytest`) and Fortran (`fpm test`) suites on `ubuntu-latest` and `windows-latest` using the pinned `environment.yml`.
+- **Cross-OS CI verification:** GitHub Actions executes both Python (`pytest`) and Fortran (`fpm test`) suites on `ubuntu-latest` and `windows-latest` using the pinned `environment.yml`. Latest `main` run (id 49719064367): both Fortran test jobs and both Python jobs passed.
 - **Clean-checkout verification:** Exporting a clean archive, re-downloading the pinned datasets from `data/SOURCES.md`, and running `metalkit reproduce` + `pytest` regenerated identical metrics across all baselines.
