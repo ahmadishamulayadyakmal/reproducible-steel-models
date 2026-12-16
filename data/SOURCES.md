@@ -8,6 +8,12 @@ All datasets used in this repository are **publicly available open data**. No pl
 | MatBench-Steels | `data/raw/matbench_steels.json.gz` | [matbench_steels.json.gz](https://github.com/materialsproject/matbench/blob/main/benchmarks/matbench_v0.1_Atomic_Affine_QRF/inputs/matbench_steels.json.gz) | `473bc4957b2ea5e6465aef84bc29bb48ac34db27d69ea4ec5f508745c6fae252` | 8,836 | 312 steel compositions with experimental yield strength (MPa). |
 | MatBench-Splits | `data/raw/steels_splits.json` | [steels_splits.json](https://github.com/materialsproject/matbench/blob/main/benchmarks/matbench_v0.1_Atomic_Affine_QRF/inputs/steels_splits.json) | `ef3bc6cf09ec08a23a8d0a6f1e04c0e2108296644d5e522abd8900f55e2b1a4f` | 42,676 | Official MatBench 5-fold CV splits (`random_state=18012019`, `shuffle=true`). |
 
+## Cross-check of pins (2026-12-16)
+
+- `matbench_steels.json.gz`: `matbench_screening/data/matbench_steels.json.gz` is byte-identical to the file pinned above (SHA-256 `473bc495...`, 8,836 bytes). There is one data file for both parts.
+- `steel_plates_faults.zip`: a fresh download from the UCI URL above gives SHA-256 `cb8eb985...`, equal to the pin. All 1,941 rows have exactly one of the 7 fault labels set.
+- Fold files differ in format: `data/raw/steels_splits.json` (indices, pinned above) and `matbench_screening/data/matbench_steels_folds.json` (ids `mb-steels-001..312`, SHA-256 `de7346ad...`). Both parts give the same train-mean baseline MAE (229.74 MPa) and the same Ridge MAE (205.36 MPa), which fits the same five folds. A row-by-row comparison of the two fold files was not done.
+
 ## Integrity & Provenance Rules
 
 - `metalkit reproduce` recomputes all three SHA-256 digests and aborts immediately on any mismatch.
