@@ -62,6 +62,49 @@ Detailed tables, leakage-control proofs, and claim boundaries are documented in 
 
 ---
 
+## Results at a glance
+
+All figures are drawn by `python figures/make_figures.py` from `results/metrics.json`, `matbench_screening/results/metrics.json` and `matbench_screening/results/per_fold.csv`; the script asserts that every plotted number equals the value reported in this README. PNG (600 dpi) is in `figures/png/`, vector PDF in `figures/pdf/`. Public data only; no plant data.
+
+**Fig. 1.** ![Fig. 1](figures/png/fig1_matbench_mae_both_model_sets.png)
+MatBench steels, n = 312, official 5 folds, yield-strength MAE, mean ± SD over folds; both model sets side by side.
+*Reading:* the ExtraTrees models (77 to 79 MPa) beat both gradient-boosting models (92 MPa) and Ridge (205 MPa); the two Ridge bars agree.
+
+**Fig. 2.** ![Fig. 2](figures/png/fig2_parity_with_90pct_intervals.png)
+Hybrid ExtraTrees, n = 312 out-of-fold predictions (5 official folds); bars are the 90 % adaptive conformal interval of each steel.
+*Reading:* predictions follow the diagonal; 11 of the 15 steels above 2,000 MPa are predicted below their observed value, and intervals widen there.
+
+**Fig. 3.** ![Fig. 3](figures/png/fig3_conformal_coverage_vs_nominal.png)
+Empirical coverage of the 90 % intervals per MatBench fold (n = 62 or 63 test steels each): constant-width cross-conformal (nested ExtraTrees) versus adaptive width (hybrid).
+*Reading:* mean coverage is 0.920 (constant) and 0.904 (adaptive); fold 1 of the adaptive method is low at 0.794.
+
+**Fig. 4.** ![Fig. 4](figures/png/fig4_fault_confusion_matrix.png)
+UCI Steel Plates Faults, 7-class soft-voting ensemble; row-normalised confusion matrix of test predictions pooled over the 5 seeds (5 × 389 = 1,945 test rows).
+*Reading:* Z Scratch, K Scratch and Stains are recognised at 0.89 to 0.95; Pastry (0.57) and Bumps (0.70) are most often confused with Other Faults.
+
+**Fig. 5.** ![Fig. 5](figures/png/fig5_fault_models_accuracy_f1.png)
+UCI Steel Plates Faults, n = 1,941, five stratified 80/20 splits (seeds 42, 7, 11, 19, 23); accuracy and macro F1, mean ± SD over seeds.
+*Reading:* moving from multi-label models to a single-label 7-class ensemble lifts accuracy from 0.749 (nested ExtraTrees) to 0.819.
+
+**Fig. 6.** ![Fig. 6](figures/png/fig6_matbench_mae_per_fold.png)
+MatBench steels, MAE of each model in each of the 5 official folds (63, 63, 62, 62, 62 test steels).
+*Reading:* the baseline and Ridge sit far above in every fold; the four tree models stay within 25 MPa of one another and swap order from fold to fold.
+
+**Fig. 7.** ![Fig. 7](figures/png/fig7_adoption_gate_per_fold.png)
+Adoption gate per fold: MAE reduction versus the train-mean predictor (threshold 50 % on every fold, plus mean R² ≥ 0.70).
+*Reading:* the hybrid reduces MAE by 62 to 69 % in every fold and passes; Ridge reduces it by 9 to 13 % and fails.
+
+**Caveats.**
+- The multi-label models and the 7-class models in Fig. 4 and 5 use different label definitions, so their accuracies are compared as reported, not as a controlled ablation.
+- Fig. 4 pools five overlapping test sets, so a plate can appear in more than one seed; its row counts total 1,945, not 1,941.
+- Fig. 1 and Fig. 6 mix two code bases with different features; the 0.49 MPa gap between the two boosting models is inside one fold SD.
+- Model choice inside each fold uses inner CV on the training part only, but the five official folds are the only test data; choosing the headline model by looking at them is not a separate hold-out.
+- The fold-1 coverage shortfall in Fig. 3 rests on 63 test steels; with so few steels, per-fold coverage varies by several points.
+- No statistical test was run on any difference between models. Per-sample conformal widths for UCI faults and a calibration curve over several nominal levels do not exist in the results files, so they are not drawn.
+- The figures are not run in CI: `environment.yml` pins no `matplotlib`. Run the script locally with `pip install matplotlib`.
+
+---
+
 ## Quick Start & Reproduction
 
 ### 1. Create the pinned environment
